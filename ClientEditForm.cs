@@ -80,7 +80,7 @@ namespace HotelReservations
                 var room = Database.GetRoom(r.RoomId);
                 if (room == null) continue;
                 var guests = r.ClientIds.Select(Database.GetClient).Where(g => g != null).Select(g => g!);
-                r.TotalPrice = Pricing.Calculate(room, guests, r.Nights, r.Breakfast, r.AllInclusive);
+                r.TotalPrice = Pricing.Calculate(room, guests, r.Nights, r.Breakfast, r.AllInclusive, r.Id);
             }
         }
     }

@@ -184,9 +184,10 @@ namespace HotelReservations
             lblSummary.Text =
                 $"{nights} night{(nights == 1 ? "" : "s")}  ·  {guests.Count}/{room.Capacity} guests " +
                 $"({adults} adult{(adults == 1 ? "" : "s")}, {guests.Count - adults} child{(guests.Count - adults == 1 ? "" : "ren")})" +
-                (overCapacity ? "\nToo many guests for this room!" : "");
+                (overCapacity ? "\nToo many guests for this room!" : "") +
+                (Pricing.HasLoyaltyDiscount(guests, existing?.Id ?? 0) ? "\nLoyalty discount -5% applied (a guest has 3+ previous visits)" : "");
 
-            lblTotal.Text = Theme.Money(Pricing.Calculate(room, guests, nights, chkBreakfast.Checked, chkAllInclusive.Checked));
+            lblTotal.Text = Theme.Money(Pricing.Calculate(room, guests, nights, chkBreakfast.Checked, chkAllInclusive.Checked, existing?.Id ?? 0));
         }
 
         protected override List<string> Save()
@@ -245,7 +246,7 @@ namespace HotelReservations
             res.CheckOut = checkOut;
             res.Breakfast = chkBreakfast.Checked;
             res.AllInclusive = chkAllInclusive.Checked;
-            res.TotalPrice = Pricing.Calculate(room, guests, res.Nights, res.Breakfast, res.AllInclusive);
+            res.TotalPrice = Pricing.Calculate(room, guests, res.Nights, res.Breakfast, res.AllInclusive, res.Id);
 
             if (existing == null) Database.Reservations.Add(res);
             Database.UpdateRoomAvailability();

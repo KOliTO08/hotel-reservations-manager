@@ -173,7 +173,7 @@ namespace HotelReservations
         /// Adults pay the adult bed price, children pay the child bed price.
         /// All inclusive already contains breakfast, so breakfast is not charged twice.
         /// </summary>
-        public static decimal Calculate(Room room, IEnumerable<Client> guests, int nights, bool breakfast, bool allInclusive)
+        public static decimal Calculate(Room room, IEnumerable<Client> guests, int nights, bool breakfast, bool allInclusive, int reservationId = 0)
         {
             var list = guests.ToList();
             decimal perNight = list.Sum(g => g.IsAdult ? room.PriceAdult : room.PriceChild);
@@ -181,8 +181,29 @@ namespace HotelReservations
             decimal extraPerPerson = allInclusive ? AllInclusivePerPerson : breakfast ? BreakfastPerPerson : 0m;
             perNight += extraPerPerson * list.Count;
 
-            return perNight * nights;
+            decimal total = perNight * nights;
+
+            // Loyalty: if ANY guest in the room has visited the hotel 3 or more times before,
+            // 5% off the TOTAL cost of the room (all guests, extras included).
+            if (HasLoyaltyDiscount(list, reservationId))
+                total = total - total * LoyaltyDiscount;
+
+            return total;
         }
+
+        public const int LoyaltyVisits = 3;
+
+        /// <summary>True when at least one guest has visited the hotel 3 or more times before.</summary>
+        public static bool HasLoyaltyDiscount(IEnumerable<Client> guests, int reservationId = 0)
+        {
+            int visit = guests.Select(g => VisitsOf(g.Id, reservationId)).DefaultIfEmpty(0).Max();
+            return visit >= LoyaltyVisits;
+        }
+        public const decimal LoyaltyDiscount = 0.05m;
+
+        /// <summary>Number of earlier reservations of the client (only reservations created before the one being calculated).</summary>
+        public static int VisitsOf(int clientId, int excludeReservationId = 0)
+            => Database.Reservations.Count(r => (excludeReservationId == 0 || r.Id < excludeReservationId) && r.ClientIds.Contains(clientId));
     }
 
     // ===================== PASSWORDS =====================

@@ -52,6 +52,8 @@ namespace HotelReservations
             {
                 var guests = r.ClientIds.Select(Database.GetClient).Where(c => c != null).Select(c => c!.FullName);
                 string extras = r.AllInclusive ? "All inclusive" : r.Breakfast ? "Breakfast" : "-";
+                if (Pricing.HasLoyaltyDiscount(r.ClientIds.Select(Database.GetClient).Where(g => g != null).Select(g => g!), r.Id))
+                    extras += " (-5%)";
                 t.Rows.Add(r.Id, r.Id, Database.GetRoom(r.RoomId)?.Number ?? 0,
                     r.CheckIn.ToString("dd MMM yyyy"), r.CheckOut.ToString("dd MMM yyyy"), r.Nights,
                     string.Join(", ", guests), extras, Theme.Money(r.TotalPrice),

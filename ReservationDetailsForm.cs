@@ -43,6 +43,8 @@ namespace HotelReservations
 
             // ---------- details ----------
             string extras = r.AllInclusive ? "All inclusive" : r.Breakfast ? "Breakfast included" : "No extras";
+            if (Pricing.HasLoyaltyDiscount(r.ClientIds.Select(Database.GetClient).Where(g => g != null).Select(g => g!), r.Id))
+                extras += "  ·  Loyalty discount -5%";
             var info = new Label
             {
                 AutoSize = true,
